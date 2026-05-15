@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <meta name="description" content="FinTrack — Smart expense tracking for better financial health."/>
+  <title>FinTrack — Smart Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"/>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}"/>
+</head>
+<body class="landing-body">
+
+<nav class="landing-nav">
+  <div class="nav-brand">
+    <div class="brand-icon"><i class="fa-solid fa-wallet"></i></div>
+    <span>FinTrack</span>
+  </div>
+  <div class="nav-links">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode">
+      <i class="fa-solid fa-moon" id="themeIcon"></i>
+    </button>
+    <a href="{{ url_for('login') }}" class="btn btn-ghost">Login</a>
+    <a href="{{ url_for('register') }}" class="btn btn-primary">Get Started</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-content">
+    <div class="hero-badge"><i class="fa-solid fa-sparkles"></i> Smart Finance Management</div>
+    <h1 class="hero-title">Track Every<br/><span class="gradient-text">Rupee</span> You Spend</h1>
+    <p class="hero-subtitle">
+      Take full control of your personal finances. Track expenses, manage income,
+      visualize spending patterns, and make smarter financial decisions.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg">
+        <i class="fa-solid fa-rocket"></i> Start Free Today
+      </a>
+      <a href="{{ url_for('login') }}" class="btn btn-ghost btn-lg">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In
+      </a>
+    </div>
+  </div>
+
+  <div class="hero-stats">
+    <div class="stat-card glass">
+      <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">Secure & Private</span>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-icon"><i class="fa-solid fa-bolt"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">Real-time</span>
+        <span class="stat-label">Analytics</span>
+      </div>
+    </div>
+    <div class="stat-card glass">
+      <div class="stat-icon"><i class="fa-solid fa-file-pdf"></i></div>
+      <div class="stat-info">
+        <span class="stat-value">PDF</span>
+        <span class="stat-label">Export Reports</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="features-grid">
+    <div class="feature-card glass">
+      <div class="feature-icon purple"><i class="fa-solid fa-shield-halved"></i></div>
+      <h3>Secure Auth</h3>
+      <p>Bcrypt-hashed passwords with session management.</p>
+    </div>
+    <div class="feature-card glass">
+      <div class="feature-icon blue"><i class="fa-solid fa-chart-pie"></i></div>
+      <h3>Visual Analytics</h3>
+      <p>Beautiful Chart.js graphs for monthly & category spending.</p>
+    </div>
+    <div class="feature-card glass">
+      <div class="feature-icon green"><i class="fa-solid fa-magnifying-glass"></i></div>
+      <h3>Search & Filter</h3>
+      <p>Instantly find expenses by category, date, or keyword.</p>
+    </div>
+    <div class="feature-card glass">
+      <div class="feature-icon orange"><i class="fa-solid fa-moon"></i></div>
+      <h3>Dark Mode</h3>
+      <p>Easy on the eyes with a beautiful dark/light theme toggle.</p>
+    </div>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

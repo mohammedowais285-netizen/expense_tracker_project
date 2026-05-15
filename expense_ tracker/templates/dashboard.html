@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — FinTrack{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ── Summary Cards ── -->
+<section class="summary-cards" id="summary">
+  <div class="summary-card income-card glass">
+    <div class="card-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+    <div class="card-body">
+      <span class="card-label">Total Income</span>
+      <span class="card-value">₹{{ "%.2f"|format(total_income) }}</span>
+    </div>
+  </div>
+  <div class="summary-card expense-card glass">
+    <div class="card-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+    <div class="card-body">
+      <span class="card-label">Total Expenses</span>
+      <span class="card-value">₹{{ "%.2f"|format(total_expenses) }}</span>
+    </div>
+  </div>
+  <div class="summary-card balance-card glass {% if balance >= 0 %}positive{% else %}negative{% endif %}">
+    <div class="card-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+    <div class="card-body">
+      <span class="card-label">Balance</span>
+      <span class="card-value">₹{{ "%.2f"|format(balance) }}</span>
+    </div>
+  </div>
+</section>
+
+<!-- ── Add Expense / Income Forms ── -->
+<section class="forms-row">
+
+  <!-- Add Expense -->
+  <div class="form-card glass" id="add-expense-card">
+    <div class="form-card-header">
+      <h2><i class="fa-solid fa-circle-minus"></i> Add Expense</h2>
+    </div>
+    <form method="POST" action="{{ url_for('add_expense') }}" class="inline-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="exp_amount">Amount (₹)</label>
+          <input type="number" id="exp_amount" name="amount" placeholder="0.00"
+                 step="0.01" min="0.01" required/>
+        </div>
+        <div class="form-group">
+          <label for="exp_category">Category</label>
+          <select id="exp_category" name="category" required>
+            <option value="">Select...</option>
+            {% for c in categories %}
+              <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group flex-grow">
+          <label for="exp_description">Description</label>
+          <input type="text" id="exp_description" name="description"
+                 placeholder="What did you spend on?" required/>
+        </div>
+        <div class="form-group">
+          <label for="exp_date">Date</label>
+          <input type="date" id="exp_date" name="date" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-danger btn-full">
+        <i class="fa-solid fa-plus"></i> Add Expense
+      </button>
+    </form>
+  </div>
+
+  <!-- Add Income -->
+  <div class="form-card glass" id="income">
+    <div class="form-card-header">
+      <h2><i class="fa-solid fa-circle-plus"></i> Add Income</h2>
+    </div>
+    <form method="POST" action="{{ url_for('add_income') }}" class="inline-form">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inc_amount">Amount (₹)</label>
+          <input type="number" id="inc_amount" name="amount" placeholder="0.00"
+                 step="0.01" min="0.01" required/>
+        </div>
+        <div class="form-group flex-grow">
+          <label for="inc_source">Source</label>
+          <input type="text" id="inc_source" name="source"
+                 placeholder="Salary, Freelance..." required/>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label for="inc_date">Date</label>
+          <input type="date" id="inc_date" name="date" required/>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-success btn-full">
+        <i class="fa-solid fa-plus"></i> Add Income
+      </button>
+    </form>
+  </div>
+
+</section>
+
+<!-- ── Analytics Charts ── -->
+<section class="charts-section" id="charts">
+  <div class="chart-card glass">
+    <div class="chart-card-header">
+      <h2><i class="fa-solid fa-chart-bar"></i> Monthly Expenses</h2>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="monthlyChart"></canvas>
+    </div>
+  </div>
+  <div class="chart-card glass">
+    <div class="chart-card-header">
+      <h2><i class="fa-solid fa-chart-pie"></i> By Category</h2>
+    </div>
+    <div class="chart-wrapper">
+      <canvas id="categoryChart"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ── Expense History ── -->
+<section class="table-section" id="expenses">
+  <div class="table-header">
+    <h2><i class="fa-solid fa-list"></i> Expense History</h2>
+    <a href="{{ url_for('export_pdf') }}" class="btn btn-ghost btn-sm">
+      <i class="fa-solid fa-file-pdf"></i> Export PDF
+    </a>
+  </div>
+
+  <!-- Search & Filter -->
+  <form method="GET" action="{{ url_for('dashboard') }}" class="filter-bar glass">
+    <div class="filter-group">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" id="search_q" name="q" placeholder="Search expenses..."
+             value="{{ q }}"/>
+    </div>
+    <div class="filter-group">
+      <i class="fa-solid fa-tag"></i>
+      <select id="filter_category" name="category">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c }}" {% if cat == c %}selected{% endif %}>{{ c }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-group">
+      <i class="fa-solid fa-calendar"></i>
+      <input type="date" id="date_from" name="date_from" value="{{ date_from }}" title="From date"/>
+    </div>
+    <div class="filter-group">
+      <span style="font-size:.8rem;opacity:.6">to</span>
+      <input type="date" id="date_to" name="date_to" value="{{ date_to }}" title="To date"/>
+    </div>
+    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-ghost btn-sm">Clear</a>
+  </form>
+
+  <div class="table-wrapper glass">
+    {% if expenses %}
+    <table class="data-table" id="expenseTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Category</th>
+          <th>Description</th>
+          <th>Amount</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for expense in expenses %}
+        <tr>
+          <td><span class="date-badge">{{ expense.date.strftime('%d %b %Y') }}</span></td>
+          <td><span class="category-badge cat-{{ expense.category|lower }}">{{ expense.category }}</span></td>
+          <td>{{ expense.description }}</td>
+          <td class="amount-cell expense-amount">₹{{ "%.2f"|format(expense.amount) }}</td>
+          <td class="actions-cell">
+            <a href="{{ url_for('edit_expense', expense_id=expense.id) }}"
+               class="action-btn edit-btn" title="Edit">
+              <i class="fa-solid fa-pen-to-square"></i>
+            </a>
+            <form method="POST" action="{{ url_for('delete_expense', expense_id=expense.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete this expense?')">
+              <button type="submit" class="action-btn delete-btn" title="Delete">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-receipt"></i>
+      <p>No expenses found. Add your first expense above!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- ── Income History ── -->
+<section class="table-section">
+  <div class="table-header">
+    <h2><i class="fa-solid fa-coins"></i> Income History</h2>
+  </div>
+  <div class="table-wrapper glass">
+    {% if incomes %}
+    <table class="data-table" id="incomeTable">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Source</th>
+          <th>Amount</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for income in incomes %}
+        <tr>
+          <td><span class="date-badge">{{ income.date.strftime('%d %b %Y') }}</span></td>
+          <td>{{ income.source }}</td>
+          <td class="amount-cell income-amount">₹{{ "%.2f"|format(income.amount) }}</td>
+          <td class="actions-cell">
+            <form method="POST" action="{{ url_for('delete_income', income_id=income.id) }}"
+                  style="display:inline"
+                  onsubmit="return confirm('Delete this income?')">
+              <button type="submit" class="action-btn delete-btn" title="Delete">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <i class="fa-solid fa-coins"></i>
+      <p>No income recorded yet. Add your first income above!</p>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Pass chart data to JS
+  window.CHART_API = "{{ url_for('api_stats') }}";
+</script>
+{% endblock %}
